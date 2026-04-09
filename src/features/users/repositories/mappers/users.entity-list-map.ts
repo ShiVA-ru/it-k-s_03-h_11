@@ -1,11 +1,12 @@
 import type { WithId } from "mongodb";
 import type { Paginator } from "../../../../core/types/paginator.type.js";
-import type { UserDb } from "../../types/users.db.type.js";
+import type { User } from "../../domain/user.entity.js";
+// import type { UserDb } from "../../types/users.db.type.js";
 import type { UserView } from "../../types/users.view.type.js";
 import { mapEntityToViewModel } from "./users.entity-map.js";
 
 export const mapUsersToPaginatedView = (
-	dbEntities: WithId<UserDb>[],
+	dbEntities: WithId<User>[],
 	meta: {
 		page: number;
 		pageSize: number;

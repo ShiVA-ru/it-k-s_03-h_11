@@ -1,19 +1,24 @@
 import { injectable } from "inversify";
-import { ObjectId, type WithId } from "mongodb";
+import { ObjectId } from "mongodb";
 import { usersCollection } from "../../../db/mongo.js";
+import { type UserDocument, UserModel } from "../domain/user.entity.js";
 import type { UserDb } from "../types/users.db.type.js";
 
 @injectable()
 export class UsersRepository {
 	async create(dto: UserDb): Promise<string> {
-		const result = await usersCollection.insertOne(dto);
+		const result = await UserModel.insertOne(dto);
+		return result._id.toString();
+	}
 
-		return result.insertedId.toString();
+	async save(user: UserDocument): Promise<string> {
+		const result = await user.save();
+		return result._id.toString();
 	}
 
 	async deleteOneById(id: string): Promise<boolean> {
-		const deleteResult = await usersCollection.deleteOne({
-			_id: new ObjectId(id),
+		const deleteResult = await UserModel.deleteOne({
+			id,
 		});
 
 		if (deleteResult.deletedCount < 1) {
@@ -23,10 +28,8 @@ export class UsersRepository {
 		return true;
 	}
 
-	async findByLoginOrEmail(
-		loginOrEmail: string,
-	): Promise<WithId<UserDb> | null> {
-		return usersCollection.findOne({
+	async findByLoginOrEmail(loginOrEmail: string): Promise<UserDocument | null> {
+		return UserModel.findOne({
 			$or: [{ email: loginOrEmail }, { login: loginOrEmail }],
 		});
 	}
@@ -34,18 +37,19 @@ export class UsersRepository {
 	async isExistByLoginOrEmail(
 		login: string,
 		email: string,
-	): Promise<WithId<UserDb> | null> {
-		return usersCollection.findOne({
+	): Promise<UserDocument | null> {
+		return UserModel.findOne({
 			$or: [{ login }, { email }],
 		});
 	}
 
-	async isExistByLogin(login: string): Promise<WithId<UserDb> | null> {
-		return usersCollection.findOne({ login });
+	async isExistByLogin(login: string): Promise<boolean> {
+		const result = await UserModel.exists({ login });
+		return result !== null;
 	}
 
-	async isExistByEmail(email: string): Promise<WithId<UserDb> | null> {
-		return usersCollection.findOne({ email });
+	async isExistByEmail(email: string): Promise<UserDocument | null> {
+		return UserModel.findOne({ email });
 	}
 
 	async findOneById(id: string): Promise<UserDb | null> {
@@ -58,104 +62,21 @@ export class UsersRepository {
 		return item;
 	}
 
-	async findOneByConfirmationCode(
-		code: string,
-	): Promise<WithId<UserDb> | null> {
-		const item = await usersCollection.findOne({ confirmationCode: code });
+	async findOneByConfirmationCode(code: string): Promise<UserDocument | null> {
+		const user = await UserModel.findOne({ confirmationCode: code });
 
-		if (!item) {
+		if (!user) {
 			return null;
 		}
 
-		return item;
-	}
-
-	async updateUserConfirmationData(_id: ObjectId): Promise<boolean> {
-		const updateResult = await usersCollection.updateOne(
-			{ _id },
-			{
-				$set: {
-					confirmationCode: null,
-					confirmationCodeExpirationDate: null,
-					isEmailConfirmed: true,
-				},
-			},
-		);
-
-		if (updateResult.matchedCount < 1) {
-			return false;
-		}
-
-		return true;
-	}
-
-	async updateUserConfirmationCode(
-		_id: ObjectId,
-		confirmationCode: string,
-		confirmationCodeExpirationDate: string,
-	): Promise<boolean> {
-		const updateResult = await usersCollection.updateOne(
-			{ _id },
-			{
-				$set: {
-					confirmationCode,
-					confirmationCodeExpirationDate,
-				},
-			},
-		);
-
-		if (updateResult.matchedCount < 1) {
-			return false;
-		}
-
-		return true;
-	}
-
-	async updatePasswordRecoveryCode(
-		_id: ObjectId,
-		recoveryCode: string,
-		recoveryCodeExpirationDate: string,
-	): Promise<boolean> {
-		const updateResult = await usersCollection.updateOne(
-			{ _id },
-			{
-				$set: {
-					recoveryCode,
-					recoveryCodeExpirationDate,
-				},
-			},
-		);
-
-		if (updateResult.matchedCount < 1) {
-			return false;
-		}
-
-		return true;
+		return user;
 	}
 
 	async findOneByPasswordRecoveryCode(
 		code: string,
-	): Promise<WithId<UserDb> | null> {
-		const item = await usersCollection.findOne({ recoveryCode: code });
+	): Promise<UserDocument | null> {
+		const user = await UserModel.findOne({ recoveryCode: code });
 
-		return item ?? null;
-	}
-
-	async markPasswordRecovered(
-		_id: ObjectId,
-		newHashedPassword: string,
-	): Promise<boolean> {
-		const updateResult = await usersCollection.updateOne(
-			{ _id },
-			{
-				$set: {
-					password: newHashedPassword,
-					recoveryCode: null,
-					recoveryCodeExpirationDate: null,
-				},
-			},
-		);
-
-		return updateResult.matchedCount > 0;
+		return user ?? null;
 	}
 }

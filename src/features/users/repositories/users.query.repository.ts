@@ -2,8 +2,8 @@ import { injectable } from "inversify";
 import { ObjectId } from "mongodb";
 import type { Paginator } from "../../../core/types/paginator.type.js";
 import { buildDbQueryOptions } from "../../../core/utils/build-db-query-options.js";
-import { usersCollection } from "../../../db/mongo.js";
 import type { MeView } from "../../auth/types/me.view.type.js";
+import { UserModel } from "../domain/user.entity.js";
 import type { UsersQueryInput } from "../types/users.query.type.js";
 import type { UserView } from "../types/users.view.type.js";
 import { mapUsersToPaginatedView } from "./mappers/users.entity-list-map.js";
@@ -28,14 +28,13 @@ export class UsersQueryRepository {
 
 		const filter = searchConditions.length ? { $or: searchConditions } : {};
 
-		const items = await usersCollection
-			.find(filter)
+		const items = await UserModel.find(filter)
 			.skip(skip)
 			.limit(limit)
 			.sort(sort)
-			.toArray();
+			.lean();
 
-		const totalCount = await usersCollection.countDocuments(filter);
+		const totalCount = await UserModel.countDocuments(filter); //!TODO нужен или просто посчитать length из items
 
 		const usersListOutput = mapUsersToPaginatedView(items, {
 			pageSize: queryDto.pageSize,
@@ -47,7 +46,7 @@ export class UsersQueryRepository {
 	}
 
 	async findOneById(id: string): Promise<UserView | null> {
-		const item = await usersCollection.findOne({ _id: new ObjectId(id) });
+		const item = await UserModel.findOne({ _id: new ObjectId(id) });
 
 		if (!item) {
 			return null;
@@ -57,7 +56,7 @@ export class UsersQueryRepository {
 	}
 
 	async findMeById(id: string): Promise<MeView | null> {
-		const item = await usersCollection.findOne({ _id: new ObjectId(id) });
+		const item = await UserModel.findOne({ _id: new ObjectId(id) });
 
 		if (!item) {
 			return null;

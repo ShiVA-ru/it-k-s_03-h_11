@@ -1,10 +1,13 @@
 import { type Collection, type Db, MongoClient } from "mongodb";
+import mongoose from "mongoose";
 import config from "../core/settings/config.js";
 import type { BlogDb } from "../features/blogs/types/blogs.db.type.js";
 import type { CommentDb } from "../features/comments/types/comments.db.type.js";
 import type { DeviceDb } from "../features/devices/types/devices.db.type.js";
 import type { PostDb } from "../features/posts/types/posts.db.type.js";
 import type { UserDb } from "../features/users/types/users.db.type.js";
+
+const mongooseConnectionString = `${config.mongoUrl}/${config.dbName}`;
 
 export let client: MongoClient;
 export let blogsCollection: Collection<BlogDb>;
@@ -30,11 +33,13 @@ export async function runDB(url: string) {
 	devicesCollection = db.collection(config.deviceCollectionName);
 
 	try {
+		await mongoose.connect(mongooseConnectionString);
 		await client.connect();
 		await db.command({ ping: 1 });
 		console.log("✅ Connected to the database");
 	} catch (error) {
 		console.error(error);
+		await mongoose.disconnect();
 		await client.close();
 		throw new Error(`❌ Database not connected: ${error}`);
 	}
@@ -42,6 +47,7 @@ export async function runDB(url: string) {
 
 export async function closeDB() {
 	try {
+		await mongoose.disconnect();
 		await client.close();
 		console.log("✅ Database connection closed");
 	} catch (error) {

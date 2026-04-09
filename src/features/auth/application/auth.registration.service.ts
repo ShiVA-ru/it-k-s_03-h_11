@@ -15,10 +15,10 @@ import { bcryptService } from "./bcrypt.service.js";
 @injectable()
 export class RegistrationService {
 	constructor(
-    @inject(UsersRepository)
-    private usersRepository: UsersRepository,
-    @inject(UsersService)
-    private usersService: UsersService,
+		@inject(UsersRepository)
+		private usersRepository: UsersRepository,
+		@inject(UsersService)
+		private usersService: UsersService,
 	) {}
 
 	async registration(dto: UserInput): Promise<Result<true>> {
@@ -132,9 +132,12 @@ export class RegistrationService {
 			};
 		}
 
-		const updatedResult = await this.usersRepository.updateUserConfirmationData(
-			user._id,
-		);
+		// удаляем проверочный код с проверочной датой, устанавливаем emailConfirmed в true
+		user.confirmationCode = null;
+		user.confirmationCodeExpirationDate = null;
+		user.isEmailConfirmed = true;
+
+		const updatedResult = await this.usersRepository.save(user);
 
 		if (!updatedResult) {
 			return {
@@ -193,13 +196,12 @@ export class RegistrationService {
 				console.error(e);
 			});
 
-		const updateResult = await this.usersRepository.updateUserConfirmationCode(
-			user._id,
-			newConfirmationCode,
-			confirmationCodeExpirationDate,
-		);
+		user.confirmationCode = newConfirmationCode;
+		user.confirmationCodeExpirationDate = confirmationCodeExpirationDate;
 
-		if (!updateResult) {
+		const updatedResult = await this.usersRepository.save(user);
+
+		if (!updatedResult) {
 			return {
 				status: ResultStatus.InternalServerError,
 				errorMessage: "InternalServerError",
@@ -248,11 +250,10 @@ export class RegistrationService {
 				console.error(e);
 			});
 
-		await this.usersRepository.updatePasswordRecoveryCode(
-			user._id,
-			recoveryCode,
-			recoveryExpiration,
-		);
+		user.recoveryCode = recoveryCode;
+		user.recoveryCodeExpirationDate = recoveryExpiration;
+
+		await this.usersRepository.save(user);
 
 		return;
 	}
@@ -262,10 +263,10 @@ export class RegistrationService {
 	): Promise<Result<true>> {
 		const { newPassword, recoveryCode } = dto;
 
-		const userEntity =
+		const user =
 			await this.usersRepository.findOneByPasswordRecoveryCode(recoveryCode);
 
-		if (!userEntity) {
+		if (!user) {
 			return {
 				status: ResultStatus.BadRequest,
 				errorMessage: "Bad request",
@@ -278,10 +279,11 @@ export class RegistrationService {
 
 		const newPasswordHash = await bcryptService.generateHash(newPassword);
 
-		const isPasswordUpdate = await this.usersRepository.markPasswordRecovered(
-			userEntity._id,
-			newPasswordHash,
-		);
+		user.password = newPasswordHash;
+		user.recoveryCode = null;
+		user.recoveryCodeExpirationDate = null;
+
+		const isPasswordUpdate = await this.usersRepository.save(user);
 
 		if (!isPasswordUpdate) {
 			return {

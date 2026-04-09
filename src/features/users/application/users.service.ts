@@ -1,9 +1,12 @@
+import { randomUUID } from "node:crypto";
+import dayjs from "dayjs";
 import { inject, injectable } from "inversify";
 import { ResultStatus } from "../../../core/types/result.code.js";
 import type { Result } from "../../../core/types/result.type.js";
 import { bcryptService } from "../../auth/application/bcrypt.service.js";
+import { UserModel } from "../domain/user.entity.js";
 import { UsersRepository } from "../repositories/users.repository.js";
-import { UserDb } from "../types/users.db.type.js";
+import type { UserDb } from "../types/users.db.type.js";
 import type { UserInput } from "../types/users.input.type.js";
 
 @injectable()
@@ -20,10 +23,25 @@ export class UsersService {
 		const { login, password, email } = dto;
 
 		const passwordHash = await bcryptService.generateHash(password);
+		const user = new UserModel(); //!TODO нужно ли указывать тип?
 
-		const newEntity = new UserDb(login, email, passwordHash, isAdmin);
+		user.login = login;
+		user.email = email;
+		user.password = passwordHash;
+		user.isEmailConfirmed = isAdmin;
+		if (!isAdmin) {
+			user.confirmationCode = randomUUID();
+			user.confirmationCodeExpirationDate = dayjs()
+				.add(1, "hour")
+				.toISOString();
+		}
 
-		const insertedId = await this.usersRepository.create(newEntity);
+		const insertedId = await this.usersRepository.save(user);
+		console.log("insertedId", insertedId);
+
+		// const newEntity = new UserDb(login, email, passwordHash, isAdmin);
+
+		// const insertedId = await this.usersRepository.create(newEntity);
 
 		return {
 			status: ResultStatus.Success,
