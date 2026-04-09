@@ -1,6 +1,5 @@
 import { injectable } from "inversify";
 import { ObjectId } from "mongodb";
-import { usersCollection } from "../../../db/mongo.js";
 import { type UserDocument, UserModel } from "../domain/user.entity.js";
 import type { UserDb } from "../types/users.db.type.js";
 
@@ -52,8 +51,8 @@ export class UsersRepository {
 		return UserModel.findOne({ email });
 	}
 
-	async findOneById(id: string): Promise<UserDb | null> {
-		const item = await usersCollection.findOne({ _id: new ObjectId(id) });
+	async findOneById(id: string): Promise<UserDocument | null> {
+		const item = await UserModel.findOne({ _id: id });
 
 		if (!item) {
 			return null;

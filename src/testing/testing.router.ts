@@ -5,8 +5,8 @@ import {
 	commentsCollection,
 	devicesCollection,
 	postsCollection,
-	usersCollection,
 } from "../db/mongo.js";
+import { UserModel } from "../features/users/domain/user.entity.js";
 
 export const testingRouter = Router();
 
@@ -18,7 +18,7 @@ testingRouter.delete("/all-data", async (_req: Request, res: Response) => {
 	console.log("deletealldata");
 	await postsCollection.drop();
 	await blogsCollection.drop();
-	await usersCollection.drop();
+	await UserModel.deleteMany({});
 	await commentsCollection.drop();
 	await devicesCollection.drop();
 
