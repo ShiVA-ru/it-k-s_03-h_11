@@ -1,18 +1,24 @@
 import { injectable } from "inversify";
-import type { WithId } from "mongodb";
-import { devicesCollection } from "../../../db/mongo.js";
-import type { DeviceDb } from "../types/devices.db.type.js";
+import {
+	type Device,
+	type DeviceDocument,
+	DeviceModel,
+} from "../domain/device.entity.js";
 
 @injectable()
 export class DevicesRepository {
-	async create(dto: DeviceDb): Promise<string> {
-		const result = await devicesCollection.insertOne(dto);
+	async create(dto: Device): Promise<string> {
+		const result = await DeviceModel.insertOne(dto);
+		return result._id.toString();
+	}
 
-		return result.insertedId.toString();
+	async save(user: DeviceDocument): Promise<string> {
+		const result = await user.save();
+		return result._id.toString();
 	}
 
 	async update(deviceId: string, iat: number): Promise<boolean> {
-		const updateResult = await devicesCollection.updateOne(
+		const updateResult = await DeviceModel.updateOne(
 			{ deviceId },
 			{
 				$set: {
@@ -29,7 +35,7 @@ export class DevicesRepository {
 	}
 
 	async deleteOther(userId: string, currentdeviceId: string): Promise<boolean> {
-		const deleteResult = await devicesCollection.deleteMany({
+		const deleteResult = await DeviceModel.deleteMany({
 			userId,
 			deviceId: { $ne: currentdeviceId },
 		});
@@ -42,7 +48,7 @@ export class DevicesRepository {
 	}
 
 	async deleteOneById(deviceId: string, userId: string): Promise<boolean> {
-		const deleteResult = await devicesCollection.deleteOne({
+		const deleteResult = await DeviceModel.deleteOne({
 			deviceId,
 			userId,
 		});
@@ -57,8 +63,8 @@ export class DevicesRepository {
 	async findOneById(
 		deviceId: string,
 		iat: number,
-	): Promise<WithId<DeviceDb> | null> {
-		const item = await devicesCollection.findOne({ deviceId, iat });
+	): Promise<DeviceDocument | null> {
+		const item = await DeviceModel.findOne({ deviceId, iat });
 
 		if (!item) {
 			return null;
@@ -67,8 +73,8 @@ export class DevicesRepository {
 		return item;
 	}
 
-	async findByDeviceId(deviceId: string): Promise<WithId<DeviceDb> | null> {
-		const item = await devicesCollection.findOne({ deviceId });
+	async findByDeviceId(deviceId: string): Promise<DeviceDocument | null> {
+		const item = await DeviceModel.findOne({ deviceId });
 
 		if (!item) {
 			return null;

@@ -1,5 +1,4 @@
 import { injectable } from "inversify";
-import { ObjectId } from "mongodb";
 import { type UserDocument, UserModel } from "../domain/user.entity.js";
 import type { UserDb } from "../types/users.db.type.js";
 

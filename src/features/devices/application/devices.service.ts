@@ -1,10 +1,12 @@
+import { randomUUID } from "node:crypto";
 import dayjs from "dayjs";
 import { inject, injectable } from "inversify";
 import type { DeviceMeta } from "../../../core/types/device-meta.types.js";
 import { ResultStatus } from "../../../core/types/result.code.js";
 import type { Result } from "../../../core/types/result.type.js";
+import type { Device } from "../domain/device.entity.js";
 import { DevicesRepository } from "../repositories/devices.repository.js";
-import { DeviceDb } from "../types/devices.db.type.js";
+import type { DeviceDb } from "../types/devices.db.type.js";
 
 @injectable()
 export class DevicesService {
@@ -18,14 +20,16 @@ export class DevicesService {
 		iat: number,
 	): Promise<Result<{ insertedId: string } | null>> {
 		const { ip, userAgent, userId } = dto;
+		const deviceId = randomUUID();
 
-		const newEntity = new DeviceDb(
+		const newEntity: Device = {
 			ip,
-			userAgent,
+			title: userAgent,
 			iat,
-			dayjs().add(1, "hour").toISOString(),
+			expiresDate: dayjs().add(1, "hour").toISOString(),
 			userId,
-		);
+			deviceId,
+		};
 
 		const insertedId = await this.devicesRepository.create(newEntity);
 

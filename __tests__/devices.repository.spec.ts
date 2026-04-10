@@ -7,12 +7,15 @@
  *  - verify the total number of sessions decreased by one
  */
 
+import { container } from "../src/composition-root.js";
 import config from "../src/core/settings/config.js";
-import { closeDB, devicesCollection, runDB } from "../src/db/mongo.js";
+import { closeDB, runDB } from "../src/db/mongo.js";
+import { DeviceModel } from "../src/features/devices/domain/device.entity.js";
 import { DevicesRepository } from "../src/features/devices/repositories/devices.repository.js";
 
 describe("devices.repository", () => {
-	const devicesRepositoryInstance = new DevicesRepository();
+	const devicesRepositoryInstance = container.get(DevicesRepository);
+	// const devicesRepositoryInstance = new DevicesRepository();
 	beforeAll(async () => {
 		// connect to test database
 		await runDB(config.mongoUrl);
@@ -20,7 +23,7 @@ describe("devices.repository", () => {
 
 	beforeEach(async () => {
 		// ensure clean slate for devices collection
-		await devicesCollection.deleteMany({});
+		await DeviceModel.deleteMany({});
 	});
 
 	afterAll(async () => {
@@ -70,7 +73,7 @@ describe("devices.repository", () => {
 		}
 
 		// Ensure 3 sessions created
-		const countAfterCreate = await devicesCollection.countDocuments({ userId });
+		const countAfterCreate = await DeviceModel.countDocuments({ userId });
 		expect(countAfterCreate).toBe(3);
 
 		// Delete one session by deviceId
@@ -82,11 +85,11 @@ describe("devices.repository", () => {
 		expect(deleted).toBe(true);
 
 		// Now count should be decreased by one
-		const countAfterDelete = await devicesCollection.countDocuments({ userId });
+		const countAfterDelete = await DeviceModel.countDocuments({ userId });
 		expect(countAfterDelete).toBe(2);
 
 		// Ensure the specific deviceId is not present anymore
-		const remaining = await devicesCollection.find({ userId }).toArray();
+		const remaining = await DeviceModel.find({ userId }).lean();
 		const hasDeletedDevice = remaining.some(
 			(r) => r.deviceId === deviceToDelete,
 		);

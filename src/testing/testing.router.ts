@@ -3,9 +3,9 @@ import { HttpStatus } from "../core/types/http-statuses.types.js";
 import {
 	blogsCollection,
 	commentsCollection,
-	devicesCollection,
 	postsCollection,
 } from "../db/mongo.js";
+import { DeviceModel } from "../features/devices/domain/device.entity.js";
 import { UserModel } from "../features/users/domain/user.entity.js";
 
 export const testingRouter = Router();
@@ -20,7 +20,7 @@ testingRouter.delete("/all-data", async (_req: Request, res: Response) => {
 	await blogsCollection.drop();
 	await UserModel.deleteMany({});
 	await commentsCollection.drop();
-	await devicesCollection.drop();
+	await DeviceModel.deleteMany({});
 
 	res.sendStatus(HttpStatus.NoContent);
 });

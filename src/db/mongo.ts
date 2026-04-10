@@ -3,7 +3,6 @@ import mongoose from "mongoose";
 import config from "../core/settings/config.js";
 import type { BlogDb } from "../features/blogs/types/blogs.db.type.js";
 import type { CommentDb } from "../features/comments/types/comments.db.type.js";
-import type { DeviceDb } from "../features/devices/types/devices.db.type.js";
 import type { PostDb } from "../features/posts/types/posts.db.type.js";
 
 const mongooseConnectionString = `${config.mongoUrl}/${config.dbName}`;
@@ -17,7 +16,6 @@ export let requestsCollection: Collection<{
 	url: string;
 	date: Date;
 }>;
-export let devicesCollection: Collection<DeviceDb>;
 
 export async function runDB(url: string) {
 	client = new MongoClient(url);
@@ -27,7 +25,6 @@ export async function runDB(url: string) {
 	postsCollection = db.collection<PostDb>(config.postCollectionName);
 	commentsCollection = db.collection<CommentDb>(config.commentCollectionName);
 	requestsCollection = db.collection(config.requestCollectionName);
-	devicesCollection = db.collection(config.deviceCollectionName);
 
 	try {
 		await mongoose.connect(mongooseConnectionString);

@@ -6,7 +6,6 @@ import type { Result } from "../../../core/types/result.type.js";
 import { bcryptService } from "../../auth/application/bcrypt.service.js";
 import { type UserDocument, UserModel } from "../domain/user.entity.js";
 import { UsersRepository } from "../repositories/users.repository.js";
-import type { UserDb } from "../types/users.db.type.js";
 import type { UserInput } from "../types/users.input.type.js";
 
 @injectable()
