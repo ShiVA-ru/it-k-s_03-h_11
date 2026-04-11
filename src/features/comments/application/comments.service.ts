@@ -4,8 +4,8 @@ import { ResultStatus } from "../../../core/types/result.code.js";
 import type { Result } from "../../../core/types/result.type.js";
 import { PostsRepository } from "../../posts/repositories/posts.repository.js";
 import { UsersRepository } from "../../users/repositories/users.repository.js";
+import { CommentModel } from "../domain/comment.entity.js";
 import { CommentsRepository } from "../repositories/comments.repository.js";
-import { CommentDb } from "../types/comments.db.type.js";
 import type { CommentInput } from "../types/comments.input.type.js";
 
 @injectable()
@@ -24,9 +24,9 @@ export class CommentsService {
 		postId: string,
 		dto: CommentInput,
 	): Promise<Result<IdType | null>> {
-		const postEntity = await this.postsRepository.findOneById(postId);
+		const post = await this.postsRepository.findOneById(postId);
 
-		if (!postEntity) {
+		if (!post) {
 			return {
 				status: ResultStatus.NotFound,
 				errorMessage: "Post not found",
@@ -35,9 +35,9 @@ export class CommentsService {
 			};
 		}
 
-		const userEntity = await this.usersRepository.findOneById(userId);
+		const user = await this.usersRepository.findOneById(userId);
 
-		if (!userEntity) {
+		if (!user) {
 			return {
 				status: ResultStatus.NotFound,
 				errorMessage: "User not found",
@@ -46,16 +46,14 @@ export class CommentsService {
 			};
 		}
 
-		const newEntity = new CommentDb(
-			dto.content,
-			{
-				userId: userId,
-				userLogin: userEntity.login,
-			},
-			postId,
-		);
+		const comment = new CommentModel();
 
-		const commentId = await this.commentsRepository.create(newEntity);
+		comment.content = dto.content;
+		comment.postId = postId;
+		comment.commentatorInfo.userId = userId;
+		comment.commentatorInfo.userLogin = user.login;
+
+		const commentId = await this.commentsRepository.save(comment);
 
 		return {
 			status: ResultStatus.Success,
@@ -69,9 +67,9 @@ export class CommentsService {
 		id: string,
 		dto: CommentInput,
 	): Promise<Result<true>> {
-		const updatedEntity = await this.commentsRepository.findOneById(id);
+		const comment = await this.commentsRepository.findOneById(id);
 
-		if (!updatedEntity) {
+		if (!comment) {
 			return {
 				status: ResultStatus.NotFound,
 				errorMessage: "comment not found",
@@ -80,7 +78,7 @@ export class CommentsService {
 			};
 		}
 
-		if (updatedEntity?.commentatorInfo.userId !== userId) {
+		if (comment?.commentatorInfo.userId !== userId) {
 			return {
 				status: ResultStatus.Forbidden,
 				errorMessage: "user is incorrect",
@@ -89,7 +87,9 @@ export class CommentsService {
 			};
 		}
 
-		const isUpdated = await this.commentsRepository.updateById(id, dto);
+		comment.content = dto.content;
+
+		const isUpdated = await this.commentsRepository.save(comment);
 
 		if (!isUpdated) {
 			return {

@@ -3,6 +3,7 @@ import { ObjectId } from "mongodb";
 import type { Paginator } from "../../../core/types/paginator.type.js";
 import { buildDbQueryOptions } from "../../../core/utils/build-db-query-options.js";
 import { commentsCollection } from "../../../db/mongo.js";
+import { CommentModel } from "../domain/comment.entity.js";
 import type { CommentsQueryInput } from "../types/comments.query.type.js";
 import type { CommentView } from "../types/comments.view.type.js";
 import { mapCommentsToPaginatedView } from "./mappers/comments.entity-list-map.js";
@@ -14,12 +15,11 @@ export class CommentsQueryRepository {
 		const { skip, limit, sort } = buildDbQueryOptions(queryDto);
 		const filter = {};
 
-		const items = await commentsCollection
-			.find(filter)
+		const items = await CommentModel.find(filter)
 			.skip(skip)
 			.limit(limit)
 			.sort(sort)
-			.toArray();
+			.lean();
 
 		const totalCount = await commentsCollection.countDocuments(filter);
 
@@ -33,7 +33,7 @@ export class CommentsQueryRepository {
 	}
 
 	async findOneById(id: string): Promise<CommentView | null> {
-		const item = await commentsCollection.findOne({ _id: new ObjectId(id) });
+		const item = await CommentModel.findOne({ _id: new ObjectId(id) });
 
 		if (!item) {
 			return null;
@@ -50,14 +50,13 @@ export class CommentsQueryRepository {
 
 		const filter = { postId: postId };
 
-		const items = await commentsCollection
-			.find(filter)
+		const items = await CommentModel.find(filter)
 			.skip(skip)
 			.limit(limit)
 			.sort(sort)
-			.toArray();
+			.lean();
 
-		const totalCount = await commentsCollection.countDocuments(filter);
+		const totalCount = await CommentModel.countDocuments(filter);
 
 		const postsListOutput = mapCommentsToPaginatedView(items, {
 			pageSize: queryDto.pageSize,

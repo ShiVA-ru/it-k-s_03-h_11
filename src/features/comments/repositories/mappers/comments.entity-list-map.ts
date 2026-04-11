@@ -1,11 +1,11 @@
 import type { WithId } from "mongodb";
 import type { Paginator } from "../../../../core/types/paginator.type.js";
-import type { CommentDb } from "../../types/comments.db.type.js";
+import type { Comment } from "../../domain/comment.entity.js";
 import type { CommentView } from "../../types/comments.view.type.js";
 import { mapEntityToViewModel } from "./comments.entity-map.js";
 
 export const mapCommentsToPaginatedView = (
-	dbEntities: WithId<CommentDb>[],
+	dbEntities: WithId<Comment>[],
 	meta: {
 		page: number;
 		pageSize: number;
