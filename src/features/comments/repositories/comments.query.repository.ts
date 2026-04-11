@@ -2,7 +2,6 @@ import { injectable } from "inversify";
 import { ObjectId } from "mongodb";
 import type { Paginator } from "../../../core/types/paginator.type.js";
 import { buildDbQueryOptions } from "../../../core/utils/build-db-query-options.js";
-import { commentsCollection } from "../../../db/mongo.js";
 import { CommentModel } from "../domain/comment.entity.js";
 import type { CommentsQueryInput } from "../types/comments.query.type.js";
 import type { CommentView } from "../types/comments.view.type.js";
@@ -21,7 +20,7 @@ export class CommentsQueryRepository {
 			.sort(sort)
 			.lean();
 
-		const totalCount = await commentsCollection.countDocuments(filter);
+		const totalCount = await CommentModel.countDocuments(filter);
 
 		const commentsListOutput = mapCommentsToPaginatedView(items, {
 			pageSize: queryDto.pageSize,

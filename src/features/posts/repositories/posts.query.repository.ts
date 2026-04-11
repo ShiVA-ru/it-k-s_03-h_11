@@ -1,8 +1,7 @@
 import { injectable } from "inversify";
-import { ObjectId } from "mongodb";
 import type { Paginator } from "../../../core/types/paginator.type.js";
 import { buildDbQueryOptions } from "../../../core/utils/build-db-query-options.js";
-import { postsCollection } from "../../../db/mongo.js";
+import { PostModel } from "../domain/post.entity.js";
 import type { PostsQueryInput } from "../types/posts.query.type.js";
 import type { PostView } from "../types/posts.view.type.js";
 import { mapPostsToPaginatedView } from "./mappers/posts.entity-list-map.js";
@@ -14,14 +13,13 @@ export class PostsQueryRepository {
 		const { skip, limit, sort } = buildDbQueryOptions(queryDto);
 		const filter = {};
 
-		const items = await postsCollection
-			.find(filter)
+		const items = await PostModel.find(filter)
 			.skip(skip)
 			.limit(limit)
 			.sort(sort)
-			.toArray();
+			.lean();
 
-		const totalCount = await postsCollection.countDocuments(filter);
+		const totalCount = await PostModel.countDocuments(filter);
 
 		const postsListOutput = mapPostsToPaginatedView(items, {
 			pageSize: queryDto.pageSize,
@@ -33,7 +31,7 @@ export class PostsQueryRepository {
 	}
 
 	async findOneById(id: string): Promise<PostView | null> {
-		const item = await postsCollection.findOne({ _id: new ObjectId(id) });
+		const item = await PostModel.findOne({ _id: id });
 
 		if (!item) {
 			return null;
@@ -50,14 +48,13 @@ export class PostsQueryRepository {
 
 		const filter = { blogId: blogId };
 
-		const items = await postsCollection
-			.find(filter)
+		const items = await PostModel.find(filter)
 			.skip(skip)
 			.limit(limit)
 			.sort(sort)
-			.toArray();
+			.lean();
 
-		const totalCount = await postsCollection.countDocuments(filter);
+		const totalCount = await PostModel.countDocuments(filter);
 
 		const postsListOutput = mapPostsToPaginatedView(items, {
 			pageSize: queryDto.pageSize,

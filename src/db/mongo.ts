@@ -2,15 +2,11 @@ import { type Collection, type Db, MongoClient } from "mongodb";
 import mongoose from "mongoose";
 import config from "../core/settings/config.js";
 import type { BlogDb } from "../features/blogs/types/blogs.db.type.js";
-import type { CommentDb } from "../features/comments/types/comments.db.type.js";
-import type { PostDb } from "../features/posts/types/posts.db.type.js";
 
 const mongooseConnectionString = `${config.mongoUrl}/${config.dbName}`;
 
 export let client: MongoClient;
 export let blogsCollection: Collection<BlogDb>;
-export let postsCollection: Collection<PostDb>;
-export let commentsCollection: Collection<CommentDb>;
 export let requestsCollection: Collection<{
 	ip: string;
 	url: string;
@@ -22,8 +18,6 @@ export async function runDB(url: string) {
 	const db: Db = client.db(config.dbName);
 
 	blogsCollection = db.collection<BlogDb>(config.blogCollectionName);
-	postsCollection = db.collection<PostDb>(config.postCollectionName);
-	commentsCollection = db.collection<CommentDb>(config.commentCollectionName);
 	requestsCollection = db.collection(config.requestCollectionName);
 
 	try {

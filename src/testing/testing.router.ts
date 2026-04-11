@@ -1,11 +1,9 @@
 import { type Request, type Response, Router } from "express";
 import { HttpStatus } from "../core/types/http-statuses.types.js";
-import {
-	blogsCollection,
-	commentsCollection,
-	postsCollection,
-} from "../db/mongo.js";
+import { blogsCollection } from "../db/mongo.js";
+import { CommentModel } from "../features/comments/domain/comment.entity.js";
 import { DeviceModel } from "../features/devices/domain/device.entity.js";
+import { PostModel } from "../features/posts/domain/post.entity.js";
 import { UserModel } from "../features/users/domain/user.entity.js";
 
 export const testingRouter = Router();
@@ -16,10 +14,10 @@ testingRouter.get("/", (_req: Request, res: Response) => {
 
 testingRouter.delete("/all-data", async (_req: Request, res: Response) => {
 	console.log("deletealldata");
-	await postsCollection.drop();
+	await PostModel.deleteMany({});
 	await blogsCollection.drop();
 	await UserModel.deleteMany({});
-	await commentsCollection.drop();
+	await CommentModel.deleteMany({});
 	await DeviceModel.deleteMany({});
 
 	res.sendStatus(HttpStatus.NoContent);

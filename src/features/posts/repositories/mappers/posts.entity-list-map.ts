@@ -1,11 +1,11 @@
 import type { WithId } from "mongodb";
 import type { Paginator } from "../../../../core/types/paginator.type.js";
-import type { PostDb } from "../../types/posts.db.type.js";
+import type { Post } from "../../domain/post.entity.js";
 import type { PostView } from "../../types/posts.view.type.js";
 import { mapEntityToViewModel } from "./posts.entity-map.js";
 
 export const mapPostsToPaginatedView = (
-	dbEntities: WithId<PostDb>[],
+	dbEntities: WithId<Post>[],
 	meta: {
 		page: number;
 		pageSize: number;

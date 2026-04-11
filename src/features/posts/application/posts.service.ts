@@ -1,7 +1,7 @@
 import { inject, injectable } from "inversify";
 import { BlogsRepository } from "../../blogs/repositories/blogs.repository.js";
+import { PostModel } from "../domain/post.entity.js";
 import { PostsRepository } from "../repositories/posts.repository.js";
-import { PostDb } from "../types/posts.db.type.js";
 import type { PostInput } from "../types/posts.input.type.js";
 
 @injectable()
@@ -20,15 +20,14 @@ export class PostsService {
 			return null;
 		}
 
-		const newEntity = new PostDb(
-			dto.title,
-			dto.shortDescription,
-			dto.content,
-			dto.blogId,
-			blogEntity.name,
-		);
+		const post = new PostModel();
+		post.title = dto.title;
+		post.shortDescription = dto.shortDescription;
+		post.content = dto.content;
+		post.blogId = dto.blogId;
+		post.blogName = blogEntity.name;
 
-		return this.postsRepository.create(newEntity);
+		return await this.postsRepository.save(post);
 	}
 
 	async updateById(
@@ -41,10 +40,19 @@ export class PostsService {
 			return { notFound: true, entity: "blog" };
 		}
 
-		const isUpdated = await this.postsRepository.updateById(id, {
-			...dto,
-			blogName: blogEntity.name,
-		});
+		const post = await this.postsRepository.findOneById(id);
+
+		if (!post) {
+			return { notFound: true, entity: "post" };
+		}
+
+		post.title = dto.title;
+		post.shortDescription = dto.title;
+		post.content = dto.content;
+		post.blogId = dto.blogId;
+		post.blogName = blogEntity.name;
+
+		const isUpdated = await this.postsRepository.save(post);
 
 		if (!isUpdated) {
 			return { notFound: true, entity: "post" };
