@@ -1,6 +1,6 @@
 import { type Request, type Response, Router } from "express";
 import { HttpStatus } from "../core/types/http-statuses.types.js";
-import { blogsCollection } from "../db/mongo.js";
+import { BlogModel } from "../features/blogs/domain/blog.entity.js";
 import { CommentModel } from "../features/comments/domain/comment.entity.js";
 import { DeviceModel } from "../features/devices/domain/device.entity.js";
 import { PostModel } from "../features/posts/domain/post.entity.js";
@@ -15,7 +15,7 @@ testingRouter.get("/", (_req: Request, res: Response) => {
 testingRouter.delete("/all-data", async (_req: Request, res: Response) => {
 	console.log("deletealldata");
 	await PostModel.deleteMany({});
-	await blogsCollection.drop();
+	await BlogModel.deleteMany({});
 	await UserModel.deleteMany({});
 	await CommentModel.deleteMany({});
 	await DeviceModel.deleteMany({});

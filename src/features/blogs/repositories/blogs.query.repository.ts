@@ -2,7 +2,7 @@ import { injectable } from "inversify";
 import { ObjectId } from "mongodb";
 import type { Paginator } from "../../../core/types/paginator.type.js";
 import { buildDbQueryOptions } from "../../../core/utils/build-db-query-options.js";
-import { blogsCollection } from "../../../db/mongo.js";
+import { BlogModel } from "../domain/blog.entity.js";
 import type { BlogsQueryInput } from "../types/blogs.query.type.js";
 import type { BlogView } from "../types/blogs.view.type.js";
 import { mapBlogsToPaginatedView } from "./mappers/blogs.entity-list-map.js";
@@ -20,14 +20,13 @@ export class BlogsQueryRepository {
 		}
 		const filter = searchConditions.length ? { $or: searchConditions } : {};
 
-		const items = await blogsCollection
-			.find(filter)
+		const items = await BlogModel.find(filter)
 			.skip(skip)
 			.limit(limit)
 			.sort(sort)
-			.toArray();
+			.lean();
 
-		const totalCount = await blogsCollection.countDocuments(filter);
+		const totalCount = await BlogModel.countDocuments(filter);
 
 		const blogsListOutput = mapBlogsToPaginatedView(items, {
 			pageSize: queryDto.pageSize,
@@ -39,7 +38,7 @@ export class BlogsQueryRepository {
 	}
 
 	async findOneById(id: string): Promise<BlogView | null> {
-		const item = await blogsCollection.findOne({ _id: new ObjectId(id) });
+		const item = await BlogModel.findOne({ _id: new ObjectId(id) });
 
 		if (!item) {
 			return null;

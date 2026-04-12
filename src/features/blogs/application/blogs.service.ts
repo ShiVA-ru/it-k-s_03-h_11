@@ -1,6 +1,6 @@
 import { inject, injectable } from "inversify";
+import { BlogModel } from "../domain/blog.entity.js";
 import { BlogsRepository } from "../repositories/blogs.repository.js";
-import { BlogDb } from "../types/blogs.db.type.js";
 import type { BlogInput } from "../types/blogs.input.type.js";
 
 @injectable()
@@ -11,13 +11,33 @@ export class BlogsService {
 	) {}
 
 	async create(dto: BlogInput): Promise<string> {
-		const newEntity = new BlogDb(dto.name, dto.description, dto.websiteUrl);
+		const blog = new BlogModel();
 
-		return this.blogsRepository.create(newEntity);
+		blog.name = dto.name;
+		blog.description = dto.description;
+		blog.websiteUrl = dto.websiteUrl;
+
+		return await this.blogsRepository.save(blog);
 	}
 
 	async updateById(id: string, dto: BlogInput): Promise<boolean> {
-		return await this.blogsRepository.updateById(id, dto);
+		const blog = await this.blogsRepository.findOneById(id);
+
+		if (!blog) {
+			return false;
+		}
+
+		blog.name = dto.name;
+		blog.description = dto.description;
+		blog.websiteUrl = dto.websiteUrl;
+
+		const isUpdated = await this.blogsRepository.save(blog);
+
+		if (!isUpdated) {
+			return false;
+		}
+
+		return true;
 	}
 
 	async deleteOneById(id: string): Promise<boolean> {
