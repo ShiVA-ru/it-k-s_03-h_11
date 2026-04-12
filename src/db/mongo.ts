@@ -1,34 +1,15 @@
-import { type Collection, type Db, MongoClient } from "mongodb";
 import mongoose from "mongoose";
 import config from "../core/settings/config.js";
-import type { BlogDb } from "../features/blogs/types/blogs.db.type.js";
 
 const mongooseConnectionString = `${config.mongoUrl}/${config.dbName}`;
 
-export let client: MongoClient;
-export let blogsCollection: Collection<BlogDb>;
-export let requestsCollection: Collection<{
-	ip: string;
-	url: string;
-	date: Date;
-}>;
-
 export async function runDB(url: string) {
-	client = new MongoClient(url);
-	const db: Db = client.db(config.dbName);
-
-	blogsCollection = db.collection<BlogDb>(config.blogCollectionName);
-	requestsCollection = db.collection(config.requestCollectionName);
-
 	try {
 		await mongoose.connect(mongooseConnectionString);
-		await client.connect();
-		await db.command({ ping: 1 });
 		console.log("✅ Connected to the database");
 	} catch (error) {
 		console.error(error);
 		await mongoose.disconnect();
-		await client.close();
 		throw new Error(`❌ Database not connected: ${error}`);
 	}
 }
@@ -36,7 +17,6 @@ export async function runDB(url: string) {
 export async function closeDB() {
 	try {
 		await mongoose.disconnect();
-		await client.close();
 		console.log("✅ Database connection closed");
 	} catch (error) {
 		console.error("❌ Error closing database:", error);

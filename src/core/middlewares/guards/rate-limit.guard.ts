@@ -1,5 +1,5 @@
 import type { NextFunction, Request, Response } from "express";
-import { requestsCollection } from "../../../db/mongo.js";
+import { RequestModel } from "../../../db/request.entity.js";
 import config from "../../settings/config.js";
 import { HttpStatus } from "../../types/http-statuses.types.js";
 
@@ -17,13 +17,14 @@ export const rateLimitGuardMiddleware = async (
 
 	const requestPathname = req.originalUrl;
 
-	await requestsCollection.insertOne({
-		ip: requestIp,
-		url: requestPathname,
-		date: new Date(),
-	});
+	const request = new RequestModel();
 
-	const requestCount = await requestsCollection.countDocuments({
+	request.ip = requestIp;
+	request.url = req.originalUrl;
+
+	await request.save();
+
+	const requestCount = await RequestModel.countDocuments({
 		$and: [
 			{ ip: { $regex: requestIp, $options: "i" } },
 			{ url: { $regex: requestPathname, $options: "i" } },
