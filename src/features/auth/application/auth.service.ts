@@ -81,7 +81,6 @@ export class AuthService {
 			data: {
 				accessToken: tokensResult.data.accessToken,
 				refreshToken: tokensResult.data.refreshToken,
-				iat: now,
 			},
 		};
 	}
@@ -90,35 +89,25 @@ export class AuthService {
 		userId: string,
 		deviceId: string,
 	): Promise<Result<true | null>> {
-		try {
-			const isDeleted = await this.devicesRepository.deleteOneById(
-				deviceId,
-				userId,
-			);
+		const isDeleted = await this.devicesRepository.deleteOneById(
+			deviceId,
+			userId,
+		);
 
-			if (!isDeleted) {
-				return {
-					status: ResultStatus.NotFound,
-					errorMessage: "Device not found",
-					extensions: [],
-					data: null,
-				};
-			}
-
+		if (!isDeleted) {
 			return {
-				status: ResultStatus.Success,
-				extensions: [],
-				data: true,
-			};
-		} catch (error) {
-			console.error(error);
-			return {
-				status: ResultStatus.InternalServerError,
-				errorMessage: "InternalServerError",
+				status: ResultStatus.NotFound,
+				errorMessage: "Device not found",
 				extensions: [],
 				data: null,
 			};
 		}
+
+		return {
+			status: ResultStatus.Success,
+			extensions: [],
+			data: true,
+		};
 	}
 
 	async checkUserCredentials(
@@ -161,22 +150,22 @@ export class AuthService {
 	): Promise<Result<TokenPair | null>> {
 		const now = Math.floor(Date.now() / 1000);
 
-		const tokensResult = await jwtService.generateTokens(userId, deviceId, now);
-
-		if (!isSuccessResult(tokensResult)) {
-			return {
-				status: ResultStatus.Forbidden,
-				errorMessage: "Can't create jwt token",
-				extensions: [],
-				data: null,
-			};
-		}
-
 		const isUpdated = await this.devicesRepository.update(deviceId, now);
 
 		if (!isUpdated) {
 			return {
 				status: ResultStatus.NotFound,
+				errorMessage: "Device not found",
+				extensions: [],
+				data: null,
+			};
+		}
+
+		const tokensResult = await jwtService.generateTokens(userId, deviceId, now);
+
+		if (!isSuccessResult(tokensResult)) {
+			return {
+				status: ResultStatus.Forbidden,
 				errorMessage: "Can't create jwt token",
 				extensions: [],
 				data: null,
@@ -189,7 +178,6 @@ export class AuthService {
 			data: {
 				accessToken: tokensResult.data.accessToken,
 				refreshToken: tokensResult.data.refreshToken,
-				iat: now,
 			},
 		};
 	}

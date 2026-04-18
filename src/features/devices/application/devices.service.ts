@@ -4,7 +4,7 @@ import { inject, injectable } from "inversify";
 import type { DeviceMeta } from "../../../core/types/device-meta.types.js";
 import { ResultStatus } from "../../../core/types/result.code.js";
 import type { Result } from "../../../core/types/result.type.js";
-import type { Device } from "../domain/device.entity.js";
+import { DeviceModel } from "../domain/device.entity.js";
 import { DevicesRepository } from "../repositories/devices.repository.js";
 import type { DeviceDb } from "../types/devices.db.type.js";
 
@@ -22,16 +22,16 @@ export class DevicesService {
 		const { ip, userAgent, userId } = dto;
 		const deviceId = randomUUID();
 
-		const newEntity: Device = {
-			ip,
-			title: userAgent,
-			iat,
-			expiresDate: dayjs().add(1, "hour").toISOString(),
-			userId,
-			deviceId,
-		};
+		const device = new DeviceModel();
 
-		const insertedId = await this.devicesRepository.create(newEntity);
+		device.ip = ip;
+		device.title = userAgent;
+		device.iat = iat;
+		device.expiresDate = dayjs().add(1, "hour").toISOString();
+		device.userId = userId;
+		device.deviceId = deviceId;
+
+		const insertedId = await this.devicesRepository.save(device);
 
 		if (!insertedId) {
 			return {
@@ -45,7 +45,7 @@ export class DevicesService {
 		return {
 			status: ResultStatus.Success,
 			extensions: [],
-			data: { insertedId: newEntity.deviceId },
+			data: { insertedId: deviceId },
 		};
 	}
 

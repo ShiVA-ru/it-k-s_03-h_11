@@ -14,8 +14,6 @@ export const jwtService = {
 		deviceId: string,
 		iat: number,
 	): Promise<Result<TokenPair | null>> {
-		const now = Math.floor(Date.now() / 1000);
-
 		try {
 			const accessToken = jwt.sign({ userId }, config.jwtPrivateKey, {
 				expiresIn: +config.accessTokenExpireTime,
@@ -33,7 +31,7 @@ export const jwtService = {
 			return {
 				status: ResultStatus.Success,
 				extensions: [],
-				data: { accessToken, refreshToken, iat: now },
+				data: { accessToken, refreshToken },
 			};
 		} catch (error) {
 			console.error(error);
@@ -55,7 +53,6 @@ export const jwtService = {
 				config.jwtPrivateKey,
 			) as AccessTokenPayload;
 
-			console.log("decode", jwt.decode(token));
 			console.log("verified", verified);
 			return {
 				status: ResultStatus.Success,
@@ -66,7 +63,7 @@ export const jwtService = {
 			console.error(error);
 			return {
 				status: ResultStatus.Forbidden,
-				errorMessage: "Can't verified token",
+				errorMessage: "Can't verify token",
 				extensions: [],
 				data: null,
 			};
@@ -77,23 +74,22 @@ export const jwtService = {
 		token: string,
 	): Promise<Result<RefreshTokenPayload | null>> {
 		try {
-			const decoded = jwt.verify(
+			const verified = jwt.verify(
 				token,
 				config.jwtPrivateKey,
 			) as RefreshTokenPayload;
 
-			console.log("decoded", jwt.decode(token));
-			console.log("decoded", decoded);
+			console.log("verified", verified);
 			return {
 				status: ResultStatus.Success,
 				extensions: [],
-				data: decoded,
+				data: verified,
 			};
 		} catch (error) {
 			console.error(error);
 			return {
 				status: ResultStatus.Forbidden,
-				errorMessage: "Can't verified token",
+				errorMessage: "Can't verify token",
 				extensions: [],
 				data: null,
 			};

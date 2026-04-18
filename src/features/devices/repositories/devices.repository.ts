@@ -12,8 +12,8 @@ export class DevicesRepository {
 		return result._id.toString();
 	}
 
-	async save(user: DeviceDocument): Promise<string> {
-		const result = await user.save();
+	async save(device: DeviceDocument): Promise<string> {
+		const result = await device.save();
 		return result._id.toString();
 	}
 
