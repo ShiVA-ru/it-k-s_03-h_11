@@ -16,7 +16,7 @@ export class UsersRepository {
 
 	async deleteOneById(id: string): Promise<boolean> {
 		const deleteResult = await UserModel.deleteOne({
-			id,
+			_id: id,
 		});
 
 		if (deleteResult.deletedCount < 1) {

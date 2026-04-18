@@ -17,7 +17,7 @@ export type DeviceDocument = HydratedDocument<Device>;
 const DeviceSchema = new mongoose.Schema<Device>({
 	ip: { type: String, required: true },
 	title: { type: String, required: true },
-	iat: { type: Number, requierd: true },
+	iat: { type: Number, required: true },
 	expiresDate: { type: String, required: true },
 	userId: { type: String, required: true },
 	deviceId: { type: String, required: true },
