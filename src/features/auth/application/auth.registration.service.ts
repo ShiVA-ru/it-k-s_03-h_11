@@ -1,16 +1,16 @@
-import { randomUUID } from "node:crypto";
+import {randomUUID} from "node:crypto";
 import dayjs from "dayjs";
-import { inject, injectable } from "inversify";
-import { emailAdapter } from "../../../adapters/email.adapter.js";
-import { ResultStatus } from "../../../core/types/result.code.js";
-import type { Result } from "../../../core/types/result.type.js";
-import { UsersService } from "../../users/application/users.service.js";
-import { UsersRepository } from "../../users/repositories/users.repository.js";
-import type { UserInput } from "../../users/types/users.input.type.js";
-import type { RegistrationConfirmationCode } from "../types/confirmation.input.type.js";
-import type { RegistrationEmail } from "../types/email.input.type.js";
-import type { PasswordRecoveryInput } from "../types/new-pass.input.type.js";
-import { bcryptService } from "./bcrypt.service.js";
+import {inject, injectable} from "inversify";
+import {emailAdapter} from "../../../adapters/email.adapter.js";
+import {ResultStatus} from "../../../core/types/result.code.js";
+import type {Result} from "../../../core/types/result.type.js";
+import {UsersService} from "../../users/application/users.service.js";
+import {UsersRepository} from "../../users/repositories/users.repository.js";
+import type {UserInput} from "../../users/types/users.input.type.js";
+import type {RegistrationConfirmationCode} from "../types/confirmation.input.type.js";
+import type {RegistrationEmail} from "../types/email.input.type.js";
+import type {PasswordRecoveryInput} from "../types/new-pass.input.type.js";
+import {bcryptService} from "./bcrypt.service.js";
 
 @injectable()
 export class RegistrationService {
@@ -119,7 +119,7 @@ export class RegistrationService {
 				status: ResultStatus.BadRequest,
 				errorMessage: "User already confirmed",
 				data: null,
-				extensions: [],
+				extensions: [{ field: "code", message: "Already confirmed" }],
 			};
 		}
 
@@ -277,9 +277,16 @@ export class RegistrationService {
 			};
 		}
 
-		const newPasswordHash = await bcryptService.generateHash(newPassword);
+		if (dayjs().isAfter(user.recoveryCodeExpirationDate)) {
+			return {
+				status: ResultStatus.BadRequest,
+				errorMessage: "Recovery code expired",
+				data: null,
+				extensions: [{ field: "recoveryCode", message: "Recovery code is expired" }],
+			};
+		}
 
-		user.password = newPasswordHash;
+		user.password = await bcryptService.generateHash(newPassword);
 		user.recoveryCode = null;
 		user.recoveryCodeExpirationDate = null;
 

@@ -28,7 +28,7 @@ export class DevicesController {
 			const userId = req.refreshTokenPayload.userId;
 
 			if (!userId) {
-				return res.sendStatus(HttpStatus.NotFound);
+				return res.sendStatus(HttpStatus.Unauthorized);
 			}
 
 			const devicesListOutput =
@@ -47,7 +47,7 @@ export class DevicesController {
 			const { userId, deviceId } = req.refreshTokenPayload;
 
 			if (!userId || !deviceId) {
-				return res.sendStatus(HttpStatus.NotFound);
+				return res.sendStatus(HttpStatus.Unauthorized);
 			}
 
 			const isDeleted = await this.devicesService.deleteOther(userId, deviceId);
@@ -59,7 +59,7 @@ export class DevicesController {
 			return res.sendStatus(HttpStatus.NoContent);
 		} catch (error) {
 			console.error(error);
-			res.sendStatus(HttpStatus.NotFound);
+			res.sendStatus(HttpStatus.InternalServerError);
 		}
 	}
 
@@ -93,7 +93,7 @@ export class DevicesController {
 			return res.sendStatus(HttpStatus.NoContent);
 		} catch (error) {
 			console.error(error);
-			res.sendStatus(HttpStatus.NotFound);
+			res.sendStatus(HttpStatus.InternalServerError);
 		}
 	}
 }

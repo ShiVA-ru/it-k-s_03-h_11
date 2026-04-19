@@ -1,10 +1,11 @@
 import type { NextFunction, Request, Response } from "express";
 import { HttpStatus } from "../../../core/types/http-statuses.types.js";
 import { isSuccessResult } from "../../../core/utils/type-guards.js";
-// import { UsersService } from "../../users/application/users.service.js";
 import { jwtService } from "../application/jwt.service.js";
+import {container} from "../../../composition-root.js";
+import {UsersService} from "../../users/application/users.service.js";
 
-// const usersService = new UsersService();
+const usersService = container.get(UsersService);
 
 export const refreshTokenGuardMiddleware = async (
 	req: Request,
@@ -27,11 +28,11 @@ export const refreshTokenGuardMiddleware = async (
 	const deviceId = verifyResult.data.deviceId;
 	const iat = verifyResult.data.iat;
 
-	// const userEntity = await usersService.findById(userId);
+	const userEntity = await usersService.findById(userId);
 
-	// if (!userEntity) {
-	//   return res.sendStatus(HttpStatus.Unauthorized);
-	// }
+	if (!userEntity) {
+	  return res.sendStatus(HttpStatus.Unauthorized);
+	}
 
 	req.refreshTokenPayload = {
 		userId,

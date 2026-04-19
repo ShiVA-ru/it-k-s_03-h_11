@@ -34,15 +34,15 @@ export class DevicesRepository {
 		return true;
 	}
 
-	async deleteOther(userId: string, currentdeviceId: string): Promise<boolean> {
+	async deleteOther(userId: string, currentDeviceId: string): Promise<boolean> {
 		const deleteResult = await DeviceModel.deleteMany({
 			userId,
-			deviceId: { $ne: currentdeviceId },
+			deviceId: { $ne: currentDeviceId },
 		});
 
-		if (deleteResult.deletedCount < 1) {
-			return false;
-		}
+		// if (deleteResult.deletedCount < 1) {
+		// 	return false;
+		// }
 
 		return true;
 	}

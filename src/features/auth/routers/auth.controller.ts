@@ -132,7 +132,7 @@ export class AuthController {
 			const userId = req.userId;
 
 			if (!userId) {
-				res.sendStatus(HttpStatus.NotFound);
+				res.sendStatus(HttpStatus.Unauthorized);
 				return;
 			}
 
@@ -145,7 +145,7 @@ export class AuthController {
 			res.status(HttpStatus.Ok).json(findEntity);
 		} catch (error) {
 			console.error(error);
-			res.sendStatus(HttpStatus.NotFound);
+			res.sendStatus(HttpStatus.InternalServerError);
 		}
 	}
 
