@@ -1,11 +1,11 @@
-import { injectable } from "inversify";
-import type { Paginator } from "../../../core/types/paginator.type.js";
-import { buildDbQueryOptions } from "../../../core/utils/build-db-query-options.js";
-import { PostModel } from "../domain/post.entity.js";
-import type { PostsQueryInput } from "../types/posts.query.type.js";
-import type { PostView } from "../types/posts.view.type.js";
-import { mapPostsToPaginatedView } from "./mappers/posts.entity-list-map.js";
-import { mapEntityToViewModel } from "./mappers/posts.entity-map.js";
+import {injectable} from "inversify";
+import type {Paginator} from "../../../core/types/paginator.type.js";
+import {buildDbQueryOptions} from "../../../core/utils/build-db-query-options.js";
+import {PostModel} from "../domain/post.entity.js";
+import type {PostsQueryInput} from "../types/posts.query.type.js";
+import type {PostView} from "../types/posts.view.type.js";
+import {mapPostsToPaginatedView} from "./mappers/posts.entity-list-map.js";
+import {mapEntityToViewModel} from "./mappers/posts.entity-map.js";
 
 @injectable()
 export class PostsQueryRepository {
@@ -21,13 +21,11 @@ export class PostsQueryRepository {
 
 		const totalCount = await PostModel.countDocuments(filter);
 
-		const postsListOutput = mapPostsToPaginatedView(items, {
+		return mapPostsToPaginatedView(items, {
 			pageSize: queryDto.pageSize,
 			page: queryDto.pageNumber,
 			totalCount,
 		});
-
-		return postsListOutput;
 	}
 
 	async findOneById(id: string): Promise<PostView | null> {
@@ -56,12 +54,10 @@ export class PostsQueryRepository {
 
 		const totalCount = await PostModel.countDocuments(filter);
 
-		const postsListOutput = mapPostsToPaginatedView(items, {
+		return mapPostsToPaginatedView(items, {
 			pageSize: queryDto.pageSize,
 			page: queryDto.pageNumber,
 			totalCount,
 		});
-
-		return postsListOutput;
 	}
 }
