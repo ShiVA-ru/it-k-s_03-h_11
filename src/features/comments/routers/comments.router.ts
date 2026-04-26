@@ -5,6 +5,8 @@ import { idValidation } from "../../../core/middlewares/validation/params-id-val
 import { accessTokenGuardMiddleware } from "../../auth/middlewares/access-token.guard.js";
 import { commentInputDtoValidation } from "../validation/comments.input-dto.validation.middleware.js";
 import { CommentsController } from "./comments.controller.js";
+import {likeStatusInputDtoValidation} from "../validation/likes-status.input-dto.validation.middleware.js";
+import {optionalAccessTokenGuardMiddleware} from "../../../core/middlewares/guards/optional-access-token.guard.js";
 
 export const commentsRouter = Router();
 
@@ -14,6 +16,7 @@ commentsRouter
 	.get(
 		"/:id",
 		idValidation,
+		optionalAccessTokenGuardMiddleware,
 		inputValidationResultMiddleware,
 		commentsController.getComment.bind(commentsController),
 	)
@@ -25,6 +28,15 @@ commentsRouter
 		commentInputDtoValidation,
 		inputValidationResultMiddleware,
 		commentsController.updateComment.bind(commentsController),
+	)
+	//UPDATE LIKE STATUS
+	.put(
+		"/:id/like-status",
+		accessTokenGuardMiddleware,
+		idValidation,
+		likeStatusInputDtoValidation,
+		inputValidationResultMiddleware,
+		commentsController.updateLikeStatus.bind(commentsController),
 	)
 	// DELETE
 	.delete(

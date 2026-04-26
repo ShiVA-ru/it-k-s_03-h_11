@@ -4,7 +4,7 @@ import { ResultStatus } from "../../../core/types/result.code.js";
 import type { Result } from "../../../core/types/result.type.js";
 import { PostsRepository } from "../../posts/repositories/posts.repository.js";
 import { UsersRepository } from "../../users/repositories/users.repository.js";
-import { CommentModel } from "../domain/comment.entity.js";
+import {CommentModel, LikeStatus} from "../domain/comment.entity.js";
 import { CommentsRepository } from "../repositories/comments.repository.js";
 import type { CommentInput } from "../types/comments.input.type.js";
 
@@ -50,8 +50,7 @@ export class CommentsService {
 
 		comment.content = dto.content;
 		comment.postId = postId;
-		comment.commentatorInfo.userId = userId;
-		comment.commentatorInfo.userLogin = user.login;
+		comment.commentatorInfo = { userId, userLogin: user.login };
 
 		const commentId = await this.commentsRepository.save(comment);
 
@@ -105,6 +104,49 @@ export class CommentsService {
 			extensions: [],
 			data: true,
 		};
+	}
+
+	async setLikeStatus(
+		userId: string,
+		commentId: string,
+		likeStatus: LikeStatus,
+	): Promise<Result<true>> {
+		const comment = await this.commentsRepository.findOneById(commentId);
+
+		if (!comment) {
+			return {
+				status: ResultStatus.NotFound,
+				errorMessage: "comment not found",
+				extensions: [],
+				data: null,
+			};
+		}
+
+		const likeIndex = comment.likes.findIndex(like => like.userId === userId);
+
+		if (likeIndex !== -1) {
+			comment.likes[likeIndex].status = likeStatus;
+		} else {
+			comment.likes.push({userId, status: likeStatus});
+		}
+
+		const isUpdated = await this.commentsRepository.save(comment);
+
+		if (!isUpdated) {
+			return {
+				status: ResultStatus.InternalServerError,
+				errorMessage: "comment is not updated",
+				extensions: [],
+				data: null,
+			};
+		}
+
+		return {
+			status: ResultStatus.Success,
+			extensions: [],
+			data: true,
+		};
+
 	}
 
 	async deleteOneById(userId: string, id: string): Promise<Result<true>> {

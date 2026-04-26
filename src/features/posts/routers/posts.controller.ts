@@ -81,6 +81,7 @@ export class PostsController {
 		res: Response<Paginator<CommentView>>,
 	) {
 		try {
+			const userId = req.userId;
 			const postId = req.params.id;
 			const queryData = matchedData<CommentsQueryInput>(req, {
 				locations: ["query"],
@@ -93,7 +94,7 @@ export class PostsController {
 			}
 
 			const commentsListOutput =
-				await this.commentsQueryRepository.findByPostId(postId, queryData);
+				await this.commentsQueryRepository.findByPostId(postId, userId, queryData);
 
 			return res.status(HttpStatus.Ok).json(commentsListOutput);
 		} catch (error) {
@@ -155,7 +156,7 @@ export class PostsController {
 			}
 
 			const createdEntity = await this.commentsQueryRepository.findOneById(
-				createResult.data.id,
+				createResult.data.id, userId
 			);
 
 			if (!createdEntity) {

@@ -7,5 +7,5 @@ export const mapEntityToViewModel = (dbEntity: WithId<User>): UserView => ({
 	id: dbEntity._id.toString(),
 	login: dbEntity.login,
 	email: dbEntity.email,
-	createdAt: dbEntity.createdAt.toString(),
+	createdAt: dbEntity.createdAt.toISOString(),
 });

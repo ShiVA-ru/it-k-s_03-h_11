@@ -239,7 +239,7 @@ export class AuthController {
 
 			if (!isSuccessResult(updatedEntity)) {
 				console.log(
-					'POST -> "auth/registration-email-resending error',
+					'POST -> "auth/new-password',
 					updatedEntity,
 				);
 				return res

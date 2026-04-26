@@ -8,6 +8,7 @@ import { commentInputDtoValidation } from "../../comments/validation/comments.in
 import { postInputDtoValidation } from "../validation/posts.input-dto.validation.middleware.js";
 import { paginationSortingValidation } from "../validation/posts.query.validation.middleware.js";
 import { PostsController } from "./posts.controller.js";
+import {optionalAccessTokenGuardMiddleware} from "../../../core/middlewares/guards/optional-access-token.guard.js";
 
 const postsController = container.get(PostsController);
 
@@ -57,6 +58,7 @@ postsRouter
 	)
 	.get(
 		"/:id/comments",
+		optionalAccessTokenGuardMiddleware,
 		idValidation,
 		paginationSortingValidation,
 		inputValidationResultMiddleware,

@@ -6,6 +6,7 @@ import { mapEntityToViewModel } from "./comments.entity-map.js";
 
 export const mapCommentsToPaginatedView = (
 	dbEntities: WithId<Comment>[],
+	userId: string | undefined,
 	meta: {
 		page: number;
 		pageSize: number;
@@ -14,7 +15,7 @@ export const mapCommentsToPaginatedView = (
 ): Paginator<CommentView> => {
 	const pagesCount = Math.ceil(meta.totalCount / meta.pageSize);
 
-	const mappedComments = dbEntities.map(mapEntityToViewModel);
+	const mappedComments = dbEntities.map(entity => mapEntityToViewModel(entity, userId));
 
 	return {
 		items: mappedComments,
